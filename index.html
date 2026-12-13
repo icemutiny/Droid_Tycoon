@@ -45,9 +45,89 @@
         .subtitle {
             text-align: center;
             color: #666;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             font-size: 1em;
         }
+
+        /* --- Profile Panel Styles --- */
+        .profile-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            background: #1e232a;
+            color: #f8f9fa;
+            border: 1px solid #343a40;
+            border-radius: 8px;
+            padding: 14px 20px;
+            margin: 0 auto 16px auto;
+            max-width: 680px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .profile-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .profile-label {
+            font-weight: bold;
+            color: #00d2ff;
+            letter-spacing: 0.5px;
+            font-size: 0.95em;
+        }
+        .profile-select, .profile-input {
+            padding: 7px 11px;
+            border-radius: 4px;
+            border: 1px solid #495057;
+            background: #2b3038;
+            color: #fff;
+            font-size: 0.95em;
+        }
+        .profile-select:focus, .profile-input:focus {
+            outline: none;
+            border-color: #00d2ff;
+        }
+        .profile-pin-input {
+            width: 115px;
+            letter-spacing: 2px;
+        }
+        .profile-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95em;
+            transition: background-color 0.2s ease;
+        }
+        .profile-btn:hover { background-color: #0069d9; }
+        .profile-btn.create-btn { background-color: #28a745; }
+        .profile-btn.create-btn:hover { background-color: #218838; }
+        .profile-btn.logout-btn { background-color: #6c757d; }
+        .profile-btn.logout-btn:hover { background-color: #5a6268; }
+        .profile-status {
+            font-size: 0.9em;
+            color: #adb5bd;
+        }
+        .profile-status strong {
+            color: #28a745;
+        }
+        .profile-error {
+            color: #ff6b6b;
+            font-size: 0.9em;
+            font-weight: bold;
+            min-height: 1.2em;
+        }
+        .profile-cache-notice {
+            font-size: 0.85em;
+            color: #ffc107;
+            display: none;
+        }
+
         .top-controls {
             display: flex;
             justify-content: center;
@@ -69,28 +149,28 @@
         .sort-btn.sort-active:hover { background-color: #138496; }
 
         /* --- Table & Filter Wrapper --- */
-		.table-responsive {
-			display: inline-block;
-		    width: fit-content;
-		    max-width: 100%;
-		    margin: 0 auto 20px auto;
-		    overflow: visible;
-		    text-align: left;
-		}
+        .table-responsive {
+            display: inline-block;
+            width: fit-content;
+            max-width: 100%;
+            margin: 0 auto 20px auto;
+            overflow: visible;
+            text-align: left;
+        }
 
-		/* --- Recipe Ingredient Filter Panel Styles --- */
-		.ingredient-filter-panel {
-		    display: block;
-		    width: 0;
-		    min-width: 100%;
-		    box-sizing: border-box;
-		    background: #1e232a;
-		    border: 1px solid #343a40;
-		    border-radius: 8px;
-		    padding: 14px 18px;
-		    margin: 0 0 25px 0;
-		    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-		}
+        /* --- Recipe Ingredient Filter Panel Styles --- */
+        .ingredient-filter-panel {
+            display: block;
+            width: 0;
+            min-width: 100%;
+            box-sizing: border-box;
+            background: #1e232a;
+            border: 1px solid #343a40;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 0 0 25px 0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
         .ingredient-filter-header {
             display: flex;
             justify-content: space-between;
@@ -125,12 +205,12 @@
             color: #fff;
         }
         .ingredient-chips-container {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 8px;
-			width: 100%;
-			box-sizing: border-box;
-		}
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+            box-sizing: border-box;
+        }
         .ingredient-chip {
             display: inline-flex;
             align-items: center;
@@ -708,7 +788,31 @@
 <body>
     <img class="header-banner" src="https://static.wikia.nocookie.net/star-wars-droid-tycoon/images/2/26/Main_Foto_-_Droid_Tycoon_Page.jpg/" alt="Droid Tycoon Banner">
     <h1>Droid Build Checklist</h1>
-    <div class="subtitle">Progress auto-saves locally to your browser</div>
+    <div id="sync-subtitle" class="subtitle">Select or create a profile to sync progress to the cloud</div>
+
+    <!-- Family Profile Management Panel -->
+    <div class="profile-panel">
+        <div class="profile-controls-row" id="profile-auth-row">
+            <span class="profile-label">👤 Profile:</span>
+            <select id="profile-select" class="profile-select" onchange="handleProfileSelectChange()">
+                <option value="">-- Select Profile --</option>
+                <option value="__new__">➕ Add New Profile...</option>
+            </select>
+            <input type="text" id="new-profile-name" class="profile-input" placeholder="New Profile Name" style="display: none;" maxlength="30">
+            <input type="password" id="profile-pin" class="profile-input profile-pin-input" placeholder="PIN (4+ digits)" inputmode="numeric" pattern="[0-9]*" maxlength="12">
+            <button id="profile-action-btn" class="profile-btn" onclick="submitProfileAction()">Load Profile</button>
+        </div>
+
+        <div class="profile-controls-row" id="profile-active-row" style="display: none;">
+            <span class="profile-status">Active Profile: <strong id="active-profile-display"></strong></span>
+            <button class="profile-btn logout-btn" onclick="switchProfile()">Switch / Lock Profile</button>
+        </div>
+
+        <div id="profile-cache-notice" class="profile-cache-notice">
+            ⚠️ Local browser progress detected — creating a new profile will migrate this progress to the cloud and clear your local cache.
+        </div>
+        <div id="profile-error" class="profile-error"></div>
+    </div>
 
     <div class="top-controls">
         <button id="sort-toggle-btn" class="sort-btn" onclick="toggleSort()">🔤 Sort: Alphabetical</button>
@@ -782,7 +886,7 @@
     <div id="confirmModal" class="confirm-modal">
         <div class="confirm-box">
             <h3>Clear All Progress?</h3>
-            <p>This action will uncheck all droids and cannot be undone.</p>
+            <p>This action will uncheck all droids for the current view/profile and cannot be undone.</p>
             <div class="confirm-actions">
                 <button class="confirm-btn confirm-yes" onclick="confirmClearProgress()">Yes, Clear</button>
                 <button class="confirm-btn confirm-no" onclick="closeResetModal()">Cancel</button>
@@ -790,7 +894,27 @@
         </div>
     </div>
 
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, get, set, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAnZB7LHjqS8L2TZgl-Q4MGHTucMXydUR8",
+            authDomain: "droid-tycoon-60c54.firebaseapp.com",
+            databaseURL: "https://droid-tycoon-60c54-default-rtdb.firebaseio.com",
+            projectId: "droid-tycoon-60c54",
+            storageBucket: "droid-tycoon-60c54.firebasestorage.app",
+            messagingSenderId: "1068634704042",
+            appId: "1:1068634704042:web:68f07baa58e9ccdf5da8d3"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        let activeProfileKey = null;
+        let activeProfileDisplayName = null;
+        let knownProfiles = {}; // { normalizedKey: displayName }
+
         function getDroidImage(droid) {
             return (droid.images && droid.images.default) ? droid.images.default : (droid.image || '');
         }
@@ -799,17 +923,17 @@
             { name: "MOUSE", type: "Worker", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/MOUSE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/MOUSE_SCOURGE.png" } },
             { name: "PIT", type: "Worker", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/PIT_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/PIT_SCOURGE.png" } },
             { name: "GONK", type: "Worker", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/GONK_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/GONK_SCOURGE.png" } },
-			{ name: "ION PROBE", type: "Worker", rarity: "Common", recipe: "MOUSE + MOUSE + ID10", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/ION_PROBE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_SCOURGE.png" } },
+            { name: "ION PROBE", type: "Worker", rarity: "Common", recipe: "MOUSE + MOUSE + ID10", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/ION_PROBE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/ION_PROBE_SCOURGE.png" } },
             { name: "CB", type: "Astromech", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/CB_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB_SCOURGE.png" } },
             { name: "R3", type: "Astromech", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/R3_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/R3_SCOURGE.png" } },
             { name: "R5", type: "Astromech", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/R5_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/R5_SCOURGE.png" } },
             { name: "R8", type: "Astromech", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/R8_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/R8_SCOURGE.png" } },
-			{ name: "QUAD SENTRY", type: "Astromech", rarity: "Common", recipe: "R5 + R5 + ID10", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/QUAD_SENTRY_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_SCOURGE.png" } },
+            { name: "QUAD SENTRY", type: "Astromech", rarity: "Common", recipe: "R5 + R5 + ID10", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/QUAD_SENTRY_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/QUAD_SENTRY_SCOURGE.png" } },
             { name: "IMPERIAL PROBE", type: "Battle", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/IMPERIAL_PROBE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/IMPERIAL_PROBE_SCOURGE.png" } },
             { name: "B1 BATTLE", type: "Battle", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/B1_BATTLE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_BATTLE_SCOURGE.png" } },
             { name: "DRK-1 PROBE", type: "Battle", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/DRK-1_PROBE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/DRK-1_PROBE_SCOURGE.png" } },
             { name: "ID10", type: "Battle", rarity: "Common", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/ID10_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/ID10_SCOURGE.png" } },
-			{ name: "LFT-3R", type: "Battle", rarity: "Common", recipe: "IMPERIAL PROBE + IMPERIAL PROBE + GONK", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/LFT-3R_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_SCOURGE.png" } },
+            { name: "LFT-3R", type: "Battle", rarity: "Common", recipe: "IMPERIAL PROBE + IMPERIAL PROBE + GONK", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/LFT-3R_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/LFT-3R_SCOURGE.png" } },
             { name: "BDX EXPLORER", type: "Worker", rarity: "Rare", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/BDX_EXPLORER_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/BDX_EXPLORER_SCOURGE.png" } },
             { name: "ARG", type: "Worker", rarity: "Rare", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/ARG_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/ARG_SCOURGE.png" } },
             { name: "SENATE HOVERCAM", type: "Worker", rarity: "Rare", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/SENATE_HOVERCAM_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/SENATE_HOVERCAM_SCOURGE.png" } },
@@ -838,7 +962,7 @@
             { name: "N-UL", type: "Worker", rarity: "Epic", recipe: "B1 HEAVY + GUNRUNNER + BB", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/N-UL_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/N-UL_SCOURGE.png" } },
             { name: "EGL", type: "Worker", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/EGL_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/EGL_SCOURGE.png" } },
             { name: "KT", type: "Worker", rarity: "Rare", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/KT_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/KT_SCOURGE.png" } },
-			{ name: "STRD-3", type: "Worker", rarity: "Epic", recipe: "SENATE HOVERCAM + SENATE HOVERCAM + MPH", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/STRD-3_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_SCOURGE.png" } },
+            { name: "STRD-3", type: "Worker", rarity: "Epic", recipe: "SENATE HOVERCAM + SENATE HOVERCAM + MPH", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/STRD-3_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/STRD-3_SCOURGE.png" } },
             { name: "BB", type: "Astromech", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/BB_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB_SCOURGE.png" } },
             { name: "R2", type: "Astromech", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/R2_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/R2_SCOURGE.png" } },
             { name: "R6", type: "Astromech", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/R6_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/R6_SCOURGE.png" } },
@@ -847,7 +971,7 @@
             { name: "UTIL-TEC", type: "Astromech", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/UTIL-TEC_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/UTIL-TEC_SCOURGE.png" } },
             { name: "SCRP-R", type: "Astromech", rarity: "Epic", recipe: "GONK + GROUNDMECH + R6", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/SCRP-R_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCRP-R_SCOURGE.png" } },
             { name: "MPH", type: "Astromech", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/MPH_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/MPH_SCOURGE.png" } },
-			{ name: "BI-BIT", type: "Astromech", rarity: "Epic", recipe: "R9 + R9 + EGL", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/BI-BIT_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_SCOURGE.png" } },
+            { name: "BI-BIT", type: "Astromech", rarity: "Epic", recipe: "R9 + R9 + EGL", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/BI-BIT_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/BI-BIT_SCOURGE.png" } },
             { name: "B1 HEAVY", type: "Battle", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/B1_HEAVY_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/B1_HEAVY_SCOURGE.png" } },
             { name: "B2 SUPER", type: "Battle", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/B2_SUPER_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_SUPER_SCOURGE.png" } },
             { name: "B2 HEAVY", type: "Battle", rarity: "Epic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/B2_HEAVY_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2_HEAVY_SCOURGE.png" } },
@@ -867,12 +991,12 @@
             { name: "BB9", type: "Astromech", rarity: "Legendary", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/BB9_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB9_SCOURGE.png" } },
             { name: "R7", type: "Astromech", rarity: "Legendary", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/R7_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/R7_SCOURGE.png" } },
             { name: "QIK-BIT", type: "Astromech", rarity: "Legendary", recipe: "GROUNDMECH + GROUNDMECH + BB9", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/QIK-BIT_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/QIK-BIT_SCOURGE.png" } },
-			{ name: "TOR-Q", type: "Battle", rarity: "Legendary", recipe: "KT + KT + B2-RP", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/TOR-Q_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_SCOURGE.png" } },
+            { name: "TOR-Q", type: "Battle", rarity: "Legendary", recipe: "KT + KT + B2-RP", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/TOR-Q_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/TOR-Q_SCOURGE.png" } },
             { name: "B2-RP", type: "Battle", rarity: "Legendary", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/B2-RP_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/B2-RP_SCOURGE.png" } },
             { name: "CYCLO-GRAV", type: "Battle", rarity: "Legendary", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/CYCLO-GRAV_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/CYCLO-GRAV_SCOURGE.png" } },
             { name: "OPTI-STRK", type: "Battle", rarity: "Legendary", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/OPTI-STRIKE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/OPTI-STRIKE_SCOURGE.png" } },
             { name: "ORB-XL", type: "Battle", rarity: "Legendary", recipe: "CB + GUNRUNNER + B2-RP", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/ORB-XL_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/ORB-XL_SCOURGE.png" } },
-			{ name: "HV-EE", type: "Astromech", rarity: "Legendary", recipe: "BB9 + BB9 + JO9-4MN", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/HV-EE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_SCOURGE.png" } },
+            { name: "HV-EE", type: "Astromech", rarity: "Legendary", recipe: "BB9 + BB9 + JO9-4MN", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/HV-EE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/HV-EE_SCOURGE.png" } },
             { name: "PZ", type: "Protocol", rarity: "Legendary", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/PZ_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/PZ_SCOURGE.png" } },
             { name: "SNOW MOUSE", type: "Worker", rarity: "Mythic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/SNOW_MOUSE_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/SNOW_MOUSE_SCOURGE.png" } },
             { name: "RIC", type: "Worker", rarity: "Mythic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/RIC_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/RIC_SCOURGE.png" } },
@@ -888,17 +1012,17 @@
             { name: "TRI-TEK", type: "Astromech", rarity: "Mythic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/TRI-TEK_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/TRI-TEK_SCOURGE.png" } },
             { name: "AXI-POD", type: "Astromech", rarity: "Mythic", recipe: "Ric + BDX EXPLORER + R7", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/AXI-POD_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/AXI-POD_SCOURGE.png" } },
             { name: "ECG", type: "Astromech", rarity: "Mythic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/ECG_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/ECG_SCOURGE.png" } },
-			{ name: "AX-L", type: "Battle", rarity: "Mythic", recipe: "MPH + IG + IG", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/AX-L_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_SCOURGE.png" } },
-			{ name: "MO-TRO", type: "Astromech", rarity: "Mythic", recipe: "A-LT + A-LT + ECG", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/MO-TRO_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_SCOURGE.png" } },
+            { name: "AX-L", type: "Battle", rarity: "Mythic", recipe: "MPH + IG + IG", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/AX-L_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/AX-L_SCOURGE.png" } },
+            { name: "MO-TRO", type: "Astromech", rarity: "Mythic", recipe: "A-LT + A-LT + ECG", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/MO-TRO_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/MO-TRO_SCOURGE.png" } },
             { name: "IG", type: "Battle", rarity: "Mythic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/IG_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG_SCOURGE.png" } },
             { name: "KX", type: "Battle", rarity: "Mythic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/KX_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/KX_SCOURGE.png" } },
             { name: "SRV-O", type: "Battle", rarity: "Mythic", recipe: "RIC-1200 + B1 HEAVY + B1 HEAVY", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/SRV-O_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/SRV-O_SCOURGE.png" } },
             { name: "X-ONK", type: "Battle", rarity: "Mythic", recipe: "KX + KX + GONK", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/X-ONK_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/X-ONK_SCOURGE.png" } },
-			{ name: "SKM-MR", type: "Astromech", rarity: "Mythic", recipe: "A-LT + A-LT + SNOW MOUSE", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/SKM-MR_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_SCOURGE.png" } },
+            { name: "SKM-MR", type: "Astromech", rarity: "Mythic", recipe: "A-LT + A-LT + SNOW MOUSE", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/SKM-MR_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/SKM-MR_SCOURGE.png" } },
             { name: "TDA", type: "Protocol", rarity: "Mythic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/TDA_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/rendered-v3/TDA_SCOURGE.png" } },
-			{ name: "KL-NK", type: "Protocol", rarity: "Mythic", recipe: "PZ + PZ + RIC", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/KL-NK_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_SCOURGE.png" } },
+            { name: "KL-NK", type: "Protocol", rarity: "Mythic", recipe: "PZ + PZ + RIC", images: { default: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_DEFAULT.png", gold: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_GOLD.png", diamond: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_DIAMOND.png", rainbow: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_RAINBOW.png", beskar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_BESKAR.png", galactic: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_GALACTIC.png", stellar: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_STELLAR.png", kyber: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_KYBER.png", kyberGreen: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_KYBER_GREEN.png", kyberBlue: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_KYBER_BLUE.png", kyberPurple: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_KYBER_PURPLE.png", kyberYellow: "https://droidarchives.co.uk/assets/droids/kyber-yellow/KL-NK_KYBER_YELLOW.png", scourge: "https://droidarchives.co.uk/assets/droids/fusion-2026-11/KL-NK_SCOURGE.png" } },
             { name: "DJ R-3X", type: "Worker", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/DJ_R-3X_DEFAULT.png" } },
-			{ name: "B2EMO", type: "Worker", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/winter-2026/B2EMO.png" } },
+            { name: "B2EMO", type: "Worker", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/winter-2026/B2EMO.png" } },
             { name: "D-O", type: "Worker", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/D-O_DEFAULT.png" } },
             { name: "BB-8", type: "Astromech", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/BB-8_DEFAULT.png" } },
             { name: "CB-23", type: "Astromech", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/CB-23_DEFAULT.png" } },
@@ -907,7 +1031,7 @@
             { name: "MISTER BONES", type: "Battle", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/MISTER_BONES_DEFAULT.png" } },
             { name: "IG-11 MARSHAL", type: "Battle", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/IG-11_MARSHAL_DEFAULT.png" } },
             { name: "WG-22", type: "Battle", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/WG-22_DEFAULT.png" } },
-			{ name: "B1 MERCENARY", type: "Battle", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/winter-2026/B1_MERCENARY.png" } },
+            { name: "B1 MERCENARY", type: "Battle", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/winter-2026/B1_MERCENARY.png" } },
             { name: "C-3PO", type: "Worker", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/C-3PO_DEFAULT.png" } },
             { name: "SCOURGE PRIME", type: "Worker", rarity: "Iconic", images: { default: "https://droidarchives.co.uk/assets/droids/rendered-v3/SCOURGE_PRIME_DEFAULT.png" } }
         ];
@@ -1038,7 +1162,7 @@
                         { label: "Kyber Green", key: "kyber-green", img: droid.images ? (droid.images.kyberGreen || defaultKyberImg) : defaultKyberImg },
                         { label: "Kyber Blue", key: "kyber-blue", img: droid.images ? (droid.images.kyberBlue || defaultKyberImg) : defaultKyberImg },
                         { label: "Kyber Purple", key: "kyber-purple", img: droid.images ? (droid.images.kyberPurple || defaultKyberImg) : defaultKyberImg },
-						{ label: "Kyber Yellow", key: "kyber-yellow", img: droid.images ? (droid.images.kyberYellow || defaultKyberImg) : defaultKyberImg }
+                        { label: "Kyber Yellow", key: "kyber-yellow", img: droid.images ? (droid.images.kyberYellow || defaultKyberImg) : defaultKyberImg }
                     ];
 
                     let subItemsHTML = '';
@@ -1046,10 +1170,10 @@
                         const uniqueId = `${safeDroidId}-${kVar.key}`;
                         subItemsHTML += `
                             <div class="kyber-sub-item kyber-sub">
-                                <input type="checkbox" id="${uniqueId}" onchange="saveProgress(this)">
+                                <input type="checkbox" id="${uniqueId}" class="finish-checkbox kyber-sub-checkbox" data-droid="${safeDroidId}" data-finish="${kVar.key}">
                                 <label for="${uniqueId}">${kVar.label}</label>
                                 <div class="variant-hover-container col-kyber">
-                                    <img class="variant-hover-photo" src="${kVar.img}" alt="${droid.name} ${kVar.label}" onerror="this.src='https://static.wikia.nocookie.net/starwars/images/8/8c/JawaCharacters-DroidTycoon.png'">
+                                    <img class="variant-hover-photo" src="${kVar.img}" alt="${droid.name} - ${kVar.label}">
                                     ${hoverRecipeHTML}
                                 </div>
                             </div>
@@ -1059,10 +1183,10 @@
                     cell.innerHTML = `
                         <div class="kyber-group-container">
                             <div class="kyber-sub-item kyber-main">
-                                <input type="checkbox" id="${mainId}" onchange="saveProgress(this)">
+                                <input type="checkbox" id="${mainId}" class="finish-checkbox main-finish-checkbox" data-droid="${safeDroidId}" data-finish="kyber">
                                 <label for="${mainId}">Kyber</label>
                                 <div class="variant-hover-container col-kyber">
-                                    <img class="variant-hover-photo" src="${defaultKyberImg}" alt="${droid.name} Kyber" onerror="this.src='https://static.wikia.nocookie.net/starwars/images/8/8c/JawaCharacters-DroidTycoon.png'">
+                                    <img class="variant-hover-photo" src="${defaultKyberImg}" alt="${droid.name} - Kyber">
                                     ${hoverRecipeHTML}
                                 </div>
                             </div>
@@ -1072,40 +1196,39 @@
                 } else if (finish === "Scourge") {
                     cell.className = `checkbox-cell col-scourge`;
 
-                    const imgPath = (droid.images && droid.images.scourge) ? droid.images.scourge : primaryImage;
-                    const mainId = `${safeDroidId}-Scourge`;
-                    const scourgedexId = `${safeDroidId}-Scourgedex`;
+                    const uniqueId = `${safeDroidId}-scourge`;
+                    const scourgedexId = `${safeDroidId}-scourgedex`;
+                    const variantImage = (droid.images && droid.images.scourge) ? droid.images.scourge : primaryImage;
                     let hoverRecipeHTML = getHoverRecipeHTML(droid, 'scourge');
 
                     cell.innerHTML = `
                         <div class="scourge-group-container">
                             <div class="scourge-sub-item scourge-main">
-                                <input type="checkbox" id="${mainId}" onchange="saveProgress(this)">
-                                <label for="${mainId}">Scourge</label>
+                                <input type="checkbox" id="${uniqueId}" class="finish-checkbox main-finish-checkbox" data-droid="${safeDroidId}" data-finish="scourge">
+                                <label for="${uniqueId}">Scourge</label>
                                 <div class="variant-hover-container col-scourge">
-                                    <img class="variant-hover-photo" src="${imgPath}" alt="${droid.name} Scourge" onerror="this.src='https://static.wikia.nocookie.net/starwars/images/8/8c/JawaCharacters-DroidTycoon.png'">
+                                    <img class="variant-hover-photo" src="${variantImage}" alt="${droid.name} - Scourge">
                                     ${hoverRecipeHTML}
                                 </div>
                             </div>
                             <div class="scourge-sub-item scourgedex-sub">
-                                <input type="checkbox" id="${scourgedexId}" onchange="saveProgress(this)">
-                                <label for="${scourgedexId}">Submitted?</label>
+                                <input type="checkbox" id="${scourgedexId}" class="scourgedex-checkbox" data-droid="${safeDroidId}">
+                                <label for="${scourgedexId}">Scourgedex</label>
                             </div>
                         </div>
                     `;
                 } else {
                     cell.className = `checkbox-cell col-${finishClass}`;
-
-                    const imgPath = (droid.images && droid.images[finishClass]) ? droid.images[finishClass] : primaryImage;
-                    const uniqueId = `${safeDroidId}-${finish}`;
+                    const uniqueId = `${safeDroidId}-${finishClass}`;
+                    const variantImage = (droid.images && droid.images[finishClass]) ? droid.images[finishClass] : primaryImage;
                     let hoverRecipeHTML = getHoverRecipeHTML(droid, finishClass);
 
                     cell.innerHTML = `
                         <div class="checkbox-container">
-                            <input type="checkbox" id="${uniqueId}" onchange="saveProgress(this)">
+                            <input type="checkbox" id="${uniqueId}" class="finish-checkbox main-finish-checkbox" data-droid="${safeDroidId}" data-finish="${finishClass}">
                             <label for="${uniqueId}">${finish}</label>
                             <div class="variant-hover-container col-${finishClass}">
-                                <img class="variant-hover-photo" src="${imgPath}" alt="${droid.name} ${finish}" onerror="this.src='https://static.wikia.nocookie.net/starwars/images/8/8c/JawaCharacters-DroidTycoon.png'">
+                                <img class="variant-hover-photo" src="${variantImage}" alt="${droid.name} - ${finish}">
                                 ${hoverRecipeHTML}
                             </div>
                         </div>
@@ -1117,392 +1240,675 @@
             tableBody.appendChild(row);
 
             if (droid.recipe) {
-                let formattedRecipe = droid.recipe;
+                const fusionRow = document.createElement('tr');
+                fusionRow.className = 'fusion-row';
 
-                if (droid.recipe !== "??") {
-                    formattedRecipe = droid.recipe.split('+').map(part => {
-                        const cleanName = part.trim();
-                        const matchingDroid = droids.find(d => d.name.toLowerCase() === cleanName.toLowerCase());
-
-                        if (matchingDroid) {
-                            const defaultImg = getDroidImage(matchingDroid);
-                            return `${cleanName} <img class="recipe-mini-img" src="${defaultImg}" alt="${cleanName}">`;
+                let recipeHTML = '';
+                if (droid.recipe === "??") {
+                    recipeHTML = `<strong>Fusion Recipe:</strong>&nbsp; ??`;
+                } else {
+                    const parts = droid.recipe.split('+').map(p => p.trim());
+                    const formattedParts = parts.map(part => {
+                        const match = droids.find(d => d.name.toLowerCase() === part.toLowerCase());
+                        if (match) {
+                            return `<img class="recipe-mini-img" src="${getDroidImage(match)}" alt="${match.name}"> ${match.name}`;
                         }
-                        return cleanName;
-                    }).join(' + ');
+                        return part;
+                    });
+                    recipeHTML = `<strong>Fusion Recipe:</strong>&nbsp; ${formattedParts.join(' &nbsp;+&nbsp; ')}`;
                 }
 
-                const fusionRow = document.createElement('tr');
-                fusionRow.id = `fusion-row-${index}`;
-                fusionRow.className = 'fusion-row';
-                fusionRow.innerHTML = `
-                    <td colspan="10">
-                        <span class="fusion-recipe-text">🛠️ <strong style="margin-right: 15px;">Recipe: ${formattedRecipe}</strong></span>
-                    </td>
-                `;
+                fusionRow.innerHTML = `<td colspan="10"><div class="fusion-recipe-text">${recipeHTML}</div></td>`;
                 tableBody.appendChild(fusionRow);
             }
 
             const spacerRow = document.createElement('tr');
-            spacerRow.id = `spacer-row-${index}`;
             spacerRow.className = 'card-spacer';
             spacerRow.innerHTML = `<td colspan="10"></td>`;
             tableBody.appendChild(spacerRow);
         });
 
         function getHoverRecipeHTML(droid, finishClass) {
-            if (droid.recipe && droid.recipe !== "??") {
-                const recipeParts = droid.recipe.split('+').map(p => p.trim());
-                let imagesHTML = [];
-                recipeParts.forEach(part => {
-                    const match = droids.find(d => d.name.toLowerCase() === part.toLowerCase());
-                    if (match) {
-                        const partImg = (match.images && match.images[finishClass]) ? match.images[finishClass] : getDroidImage(match);
-                        imagesHTML.push(`<img class="hover-recipe-img" src="${partImg}" alt="${part}">`);
-                    }
-                });
-                if (imagesHTML.length > 0) {
-                    return `<div class="hover-recipe-container">${imagesHTML.join('<span class="hover-recipe-plus">+</span>')}</div>`;
+            if (!droid.recipe || droid.recipe === "??") return '';
+            const parts = droid.recipe.split('+').map(p => p.trim());
+            const imgParts = parts.map(part => {
+                const match = droids.find(d => d.name.toLowerCase() === part.toLowerCase());
+                if (match) {
+                    const ingImg = (match.images && match.images[finishClass]) ? match.images[finishClass] : getDroidImage(match);
+                    return `<img class="hover-recipe-img" src="${ingImg}" alt="${match.name}">`;
                 }
+                return '';
+            }).filter(Boolean);
+
+            if (imgParts.length > 0) {
+                return `<div class="hover-recipe-container">${imgParts.join('<span class="hover-recipe-plus">+</span>')}</div>`;
             }
             return '';
         }
 
-        function updateStats() {
-            const allRows = document.querySelectorAll('#checklist-table-body tr.main-droid-row, #completed-table-body tr.main-droid-row');
+        const checkboxes = document.querySelectorAll('.finish-checkbox');
+        const mainCheckboxes = document.querySelectorAll('.main-finish-checkbox');
+        const scourgedexCheckboxes = document.querySelectorAll('.scourgedex-checkbox');
+        const sparkles = document.querySelectorAll('.sparkle-icon');
 
-            let totals = { flawless: 0, default: 0, gold: 0, diamond: 0, rainbow: 0, beskar: 0, galactic: 0, stellar: 0, kyber: 0, scourge: 0, scourgedex: 0 };
-            let counts = { flawless: 0, default: 0, gold: 0, diamond: 0, rainbow: 0, beskar: 0, galactic: 0, stellar: 0, kyber: 0, scourge: 0, scourgedex: 0 };
-
-            allRows.forEach(row => {
-                const index = row.getAttribute('data-index');
-                if (index === null) return; 
-
-                const droid = droids[index];
-                const isIconic = droid.rarity === "Iconic";
-
-                if (!isIconic) {
-                    totals.flawless++;
-                    const sparkle = row.querySelector('.sparkle-icon');
-                    if (sparkle && sparkle.classList.contains('active')) counts.flawless++;
-                }
-
-                finishes.forEach(finish => {
-                    const finishClass = finish.toLowerCase();
-                    if (isIconic && finish !== "Default") return;
-
-                    if (finish === "Kyber") {
-                        const kyberCheckboxes = row.querySelectorAll('.col-kyber input[type="checkbox"]');
-                        kyberCheckboxes.forEach(cb => {
-                            totals.kyber++;
-                            if (cb.checked) counts.kyber++;
-                        });
-                    } else if (finish === "Scourge") {
-                        totals.scourge++;
-                        totals.scourgedex++;
-                        const mainCb = row.querySelector(`.col-scourge input[id$="-Scourge"]`);
-                        const scourgedexCb = row.querySelector(`.col-scourge input[id$="-Scourgedex"]`);
-                        if (mainCb && mainCb.checked) counts.scourge++;
-                        if (scourgedexCb && scourgedexCb.checked) counts.scourgedex++;
-                    } else {
-                        totals[finishClass]++;
-                        const checkbox = row.querySelector(`.col-${finishClass} input[type="checkbox"]`);
-                        if (checkbox && checkbox.checked) counts[finishClass]++;
-                    }
-                });
-            });
-
-            const updateText = (id, count, total) => {
-                const el = document.getElementById(id);
-                if (el) {
-                    const percent = total === 0 ? 0 : Math.round((count / total) * 100);
-                    el.innerText = `${count}/${total} (${percent}%)`;
-                }
+        // --- State Serialization & Storage Helpers ---
+        function collectCurrentState() {
+            const state = {
+                checkboxes: {},
+                scourgedex: {},
+                sparkles: {},
+                sort: currentSort
             };
+            checkboxes.forEach(cb => {
+                if (cb.checked) state.checkboxes[cb.id] = true;
+            });
+            scourgedexCheckboxes.forEach(cb => {
+                if (cb.checked) state.scourgedex[cb.id] = true;
+            });
+            sparkles.forEach(sp => {
+                if (sp.classList.contains('active')) {
+                    state.sparkles[sp.getAttribute('data-droid')] = true;
+                }
+            });
+            return state;
+        }
 
-            updateText('stat-flawless', counts.flawless, totals.flawless);
-            finishes.forEach(f => {
-                const finishClass = f.toLowerCase();
-                updateText(`stat-${finishClass}`, counts[finishClass], totals[finishClass]);
+        function hasLocalCachedProgress() {
+            for (const cb of checkboxes) {
+                if (localStorage.getItem(cb.id) === 'true') return true;
+            }
+            for (const cb of scourgedexCheckboxes) {
+                if (localStorage.getItem(cb.id) === 'true') return true;
+            }
+            for (const sp of sparkles) {
+                const key = `sparkle-${sp.getAttribute('data-droid')}`;
+                if (localStorage.getItem(key) === 'true') return true;
+            }
+            return false;
+        }
+
+        function clearLocalCache() {
+            checkboxes.forEach(cb => localStorage.removeItem(cb.id));
+            scourgedexCheckboxes.forEach(cb => localStorage.removeItem(cb.id));
+            sparkles.forEach(sp => localStorage.removeItem(`sparkle-${sp.getAttribute('data-droid')}`));
+            localStorage.removeItem('droidSortPreference');
+        }
+
+        function applyStateToUI(state = {}) {
+            const cbMap = state.checkboxes || {};
+            const sdMap = state.scourgedex || {};
+            const spMap = state.sparkles || {};
+
+            checkboxes.forEach(cb => {
+                cb.checked = Boolean(cbMap[cb.id]);
+            });
+            scourgedexCheckboxes.forEach(cb => {
+                cb.checked = Boolean(sdMap[cb.id]);
+            });
+            sparkles.forEach(sp => {
+                const droidKey = sp.getAttribute('data-droid');
+                if (spMap[droidKey]) {
+                    sp.classList.add('active');
+                } else {
+                    sp.classList.remove('active');
+                }
             });
 
-            const scourgedexEl = document.getElementById('stat-scourgedex');
-            if (scourgedexEl) {
-                scourgedexEl.innerText = `Scourgedex: ${counts.scourgedex}/${totals.scourgedex}`;
+            currentSort = state.sort || 'default';
+            updateAllRowsAndStats();
+            applySort();
+        }
+
+        function loadLocalStateToUI() {
+            const state = {
+                checkboxes: {},
+                scourgedex: {},
+                sparkles: {},
+                sort: localStorage.getItem('droidSortPreference') || 'default'
+            };
+            checkboxes.forEach(cb => {
+                if (localStorage.getItem(cb.id) === 'true') state.checkboxes[cb.id] = true;
+            });
+            scourgedexCheckboxes.forEach(cb => {
+                if (localStorage.getItem(cb.id) === 'true') state.scourgedex[cb.id] = true;
+            });
+            sparkles.forEach(sp => {
+                const key = `sparkle-${sp.getAttribute('data-droid')}`;
+                if (localStorage.getItem(key) === 'true') {
+                    state.sparkles[sp.getAttribute('data-droid')] = true;
+                }
+            });
+            applyStateToUI(state);
+            updateCacheNotice();
+        }
+
+        function updateCacheNotice() {
+            const notice = document.getElementById('profile-cache-notice');
+            if (!activeProfileKey && hasLocalCachedProgress()) {
+                notice.style.display = 'block';
+            } else {
+                notice.style.display = 'none';
             }
         }
 
-        function openModal(imageSrc) {
-            const modal = document.getElementById('imageModal');
-            const modalImg = document.getElementById('modalImage');
-            modalImg.src = imageSrc;
-            modal.style.display = 'flex';
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('imageModal');
-            modal.style.display = 'none';
-        }
-
-        function toggleFilter(columnName) {
-            if (activeFilterColumn === columnName) {
-                activeFilterColumn = null;
-                document.querySelectorAll('.filter-header').forEach(th => th.classList.remove('filter-active'));
+        async function persistProgress() {
+            if (activeProfileKey) {
+                const state = collectCurrentState();
+                try {
+                    await set(ref(db, `profiles/${activeProfileKey}/progress`), state);
+                } catch (err) {
+                    console.error("Failed to save progress to Firebase:", err);
+                }
             } else {
-                activeFilterColumn = columnName;
-                document.querySelectorAll('.filter-header').forEach(th => th.classList.remove('filter-active'));
-                document.querySelector('.th-' + columnName).classList.add('filter-active');
+                // Save locally when no profile is loaded yet
+                checkboxes.forEach(cb => {
+                    if (cb.checked) localStorage.setItem(cb.id, 'true');
+                    else localStorage.removeItem(cb.id);
+                });
+                scourgedexCheckboxes.forEach(cb => {
+                    if (cb.checked) localStorage.setItem(cb.id, 'true');
+                    else localStorage.removeItem(cb.id);
+                });
+                sparkles.forEach(sp => {
+                    const key = `sparkle-${sp.getAttribute('data-droid')}`;
+                    if (sp.classList.contains('active')) localStorage.setItem(key, 'true');
+                    else localStorage.removeItem(key);
+                });
+                localStorage.setItem('droidSortPreference', currentSort);
+                updateCacheNotice();
+            }
+        }
+
+        // --- Firebase Profile Management ---
+        function normalizeProfileKey(name) {
+            return name.trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+        }
+
+        function setProfileError(msg) {
+            document.getElementById('profile-error').textContent = msg || '';
+        }
+
+        async function loadProfileDropdown() {
+            const select = document.getElementById('profile-select');
+            try {
+                const snapshot = await get(ref(db, 'profileNames'));
+                knownProfiles = snapshot.exists() ? snapshot.val() : {};
+            } catch (err) {
+                console.error("Error loading profile list:", err);
+                setProfileError("Unable to load profiles from database.");
+                knownProfiles = {};
+            }
+
+            // Preserve first two static options
+            select.innerHTML = `
+                <option value="">-- Select Profile --</option>
+                <option value="__new__">➕ Add New Profile...</option>
+            `;
+
+            const entries = Object.entries(knownProfiles).sort((a, b) =>
+                String(a[1]).localeCompare(String(b[1]), undefined, { sensitivity: 'base' })
+            );
+
+            entries.forEach(([key, displayName]) => {
+                const opt = document.createElement('option');
+                opt.value = key;
+                opt.textContent = displayName;
+                select.appendChild(opt);
+            });
+        }
+
+        function handleProfileSelectChange() {
+            setProfileError('');
+            const select = document.getElementById('profile-select');
+            const newNameInput = document.getElementById('new-profile-name');
+            const actionBtn = document.getElementById('profile-action-btn');
+            const pinInput = document.getElementById('profile-pin');
+
+            pinInput.value = '';
+
+            if (select.value === '__new__') {
+                newNameInput.style.display = 'inline-block';
+                newNameInput.focus();
+                actionBtn.textContent = 'Create Profile';
+                actionBtn.classList.add('create-btn');
+            } else {
+                newNameInput.style.display = 'none';
+                newNameInput.value = '';
+                actionBtn.textContent = 'Load Profile';
+                actionBtn.classList.remove('create-btn');
+            }
+        }
+
+        async function submitProfileAction() {
+            setProfileError('');
+            const select = document.getElementById('profile-select');
+            const pinInput = document.getElementById('profile-pin');
+            const pin = pinInput.value.trim();
+
+            if (!/^\d{4,}$/.test(pin)) {
+                setProfileError("PIN must be at least 4 numeric digits.");
+                pinInput.focus();
+                return;
+            }
+
+            if (select.value === '__new__') {
+                const rawName = document.getElementById('new-profile-name').value.trim();
+                if (!rawName) {
+                    setProfileError("Please enter a profile name.");
+                    document.getElementById('new-profile-name').focus();
+                    return;
+                }
+
+                const normalizedKey = normalizeProfileKey(rawName);
+                if (!normalizedKey) {
+                    setProfileError("Please enter a valid profile name.");
+                    return;
+                }
+
+                // Refresh profileNames from DB to guarantee case-insensitive uniqueness
+                try {
+                    const namesSnap = await get(ref(db, 'profileNames'));
+                    const latestNames = namesSnap.exists() ? namesSnap.val() : {};
+                    const duplicateExists = Object.keys(latestNames).some(
+                        existingKey => existingKey.toLowerCase() === normalizedKey
+                    ) || Object.values(latestNames).some(
+                        existingName => String(existingName).trim().toLowerCase() === rawName.toLowerCase()
+                    );
+
+                    if (duplicateExists) {
+                        setProfileError(`A profile named "${rawName}" already exists (case-insensitive).`);
+                        return;
+                    }
+
+                    // Capture current local cached progress to migrate into the new profile
+                    const initialProgress = collectCurrentState();
+
+                    await set(ref(db, `profileNames/${normalizedKey}`), rawName);
+                    await set(ref(db, `profiles/${normalizedKey}`), {
+                        name: rawName,
+                        pin: pin,
+                        progress: initialProgress
+                    });
+
+                    // Reset local cache so future empty loads present an unmodified checklist
+                    clearLocalCache();
+
+                    activeProfileKey = normalizedKey;
+                    activeProfileDisplayName = rawName;
+                    pinInput.value = '';
+                    document.getElementById('new-profile-name').value = '';
+
+                    await loadProfileDropdown();
+                    enterActiveProfileUI();
+                } catch (err) {
+                    console.error("Profile creation error:", err);
+                    setProfileError("Failed to create profile. Please try again.");
+                }
+            } else {
+                const selectedKey = select.value;
+                if (!selectedKey) {
+                    setProfileError("Please select an existing profile or add a new one.");
+                    return;
+                }
+
+                try {
+                    const profileSnap = await get(ref(db, `profiles/${selectedKey}`));
+                    if (!profileSnap.exists()) {
+                        setProfileError("Selected profile was not found in the database.");
+                        return;
+                    }
+
+                    const profileData = profileSnap.val();
+                    if (String(profileData.pin) !== pin) {
+                        setProfileError("Incorrect PIN for this profile.");
+                        pinInput.value = '';
+                        pinInput.focus();
+                        return;
+                    }
+
+                    activeProfileKey = selectedKey;
+                    activeProfileDisplayName = profileData.name || knownProfiles[selectedKey] || selectedKey;
+                    pinInput.value = '';
+
+                    applyStateToUI(profileData.progress || {});
+                    enterActiveProfileUI();
+                } catch (err) {
+                    console.error("Profile load error:", err);
+                    setProfileError("Failed to load profile. Please try again.");
+                }
+            }
+        }
+
+        function enterActiveProfileUI() {
+            document.getElementById('profile-auth-row').style.display = 'none';
+            document.getElementById('profile-active-row').style.display = 'flex';
+            document.getElementById('active-profile-display').textContent = activeProfileDisplayName;
+            document.getElementById('sync-subtitle').textContent = `Cloud sync active for ${activeProfileDisplayName}`;
+            updateCacheNotice();
+        }
+
+        async function switchProfile() {
+            activeProfileKey = null;
+            activeProfileDisplayName = null;
+            setProfileError('');
+            document.getElementById('profile-active-row').style.display = 'none';
+            document.getElementById('profile-auth-row').style.display = 'flex';
+            document.getElementById('profile-select').value = '';
+            handleProfileSelectChange();
+            document.getElementById('sync-subtitle').textContent = 'Select or create a profile to sync progress to the cloud';
+
+            await loadProfileDropdown();
+            // Load whatever is currently in local cache (empty if previously cleared)
+            loadLocalStateToUI();
+        }
+
+        // Allow Enter key in PIN or Name inputs to submit
+        document.getElementById('profile-pin').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitProfileAction();
+        });
+        document.getElementById('new-profile-name').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitProfileAction();
+        });
+
+        // --- Checklist Row, Stats, Sort & Filter Logic ---
+        function updateRowStatus(row) {
+            const nameCell = row.querySelector('.droid-name-cell');
+            const rowMainCheckboxes = row.querySelectorAll('.main-finish-checkbox');
+            const sparkle = row.querySelector('.sparkle-icon');
+            const allChecked = Array.from(rowMainCheckboxes).every(cb => cb.checked);
+
+            // Capture sibling references BEFORE moving `row` in the DOM
+            let nextEl = row.nextElementSibling;
+            let fusionRow = null;
+            let spacer = null;
+
+            if (nextEl && nextEl.classList.contains('fusion-row')) {
+                fusionRow = nextEl;
+                nextEl = fusionRow.nextElementSibling;
+            }
+            if (nextEl && nextEl.classList.contains('card-spacer')) {
+                spacer = nextEl;
+            }
+
+            if (allChecked) {
+                nameCell.classList.add('row-complete');
+                completedBody.appendChild(row);
+                if (fusionRow) completedBody.appendChild(fusionRow);
+                if (spacer) completedBody.appendChild(spacer);
+
+                if (sparkle && sparkle.classList.contains('active')) {
+                    row.classList.add('row-flawless');
+                } else {
+                    row.classList.remove('row-flawless');
+                }
+            } else {
+                nameCell.classList.remove('row-complete');
+                tableBody.appendChild(row);
+                if (fusionRow) tableBody.appendChild(fusionRow);
+                if (spacer) tableBody.appendChild(spacer);
+
+                row.classList.remove('row-flawless');
+            }
+            updateCompletedHeader();
+        }
+
+        function updateCompletedHeader() {
+            const hasCompleted = completedBody.querySelectorAll('tr.main-droid-row').length > 0;
+            document.getElementById('completed-header').style.display = hasCompleted ? '' : 'none';
+        }
+
+        function updateStats() {
+            finishes.forEach(finish => {
+                const finishLower = finish.toLowerCase();
+                let checkedCount = 0;
+                let totalCount = 0;
+
+                if (finishLower === 'kyber') {
+                    const kyberRows = document.querySelectorAll('tr.main-droid-row:has(input[data-finish="kyber"])');
+                    totalCount = kyberRows.length;
+                    kyberRows.forEach(row => {
+                        const mainCb = row.querySelector('input[data-finish="kyber"]');
+                        const subCbs = row.querySelectorAll('.kyber-sub-checkbox');
+                        const anySubChecked = Array.from(subCbs).some(cb => cb.checked);
+                        if ((mainCb && mainCb.checked) || anySubChecked) {
+                            checkedCount++;
+                        }
+                    });
+                } else {
+                    const finishCheckboxes = document.querySelectorAll(`.main-finish-checkbox[data-finish="${finishLower}"]`);
+                    totalCount = finishCheckboxes.length;
+                    checkedCount = Array.from(finishCheckboxes).filter(cb => cb.checked).length;
+                }
+
+                const pct = totalCount > 0 ? Math.round((checkedCount / totalCount) * 100) : 0;
+                const statEl = document.getElementById(`stat-${finishLower}`);
+                if (statEl) statEl.textContent = `${checkedCount}/${totalCount} (${pct}%)`;
+            });
+
+            const totalScourgedex = scourgedexCheckboxes.length;
+            const checkedScourgedex = Array.from(scourgedexCheckboxes).filter(cb => cb.checked).length;
+            const scourgedexStatEl = document.getElementById('stat-scourgedex');
+            if (scourgedexStatEl) {
+                scourgedexStatEl.textContent = `Scourgedex: ${checkedScourgedex}/${totalScourgedex}`;
+            }
+
+            const totalSparkleDroids = sparkles.length;
+            const flawlessCount = document.querySelectorAll('tr.main-droid-row.row-flawless').length;
+            const flawlessPct = totalSparkleDroids > 0 ? Math.round((flawlessCount / totalSparkleDroids) * 100) : 0;
+            const flawlessEl = document.getElementById('stat-flawless');
+            if (flawlessEl) flawlessEl.textContent = `Flawless: ${flawlessCount}/${totalSparkleDroids} (${flawlessPct}%)`;
+        }
+
+        function updateAllRowsAndStats() {
+            checkboxes.forEach(cb => {
+                const cell = cb.closest('.checkbox-cell');
+                if (cell) {
+                    if (cb.dataset.finish && cb.dataset.finish.startsWith('kyber')) {
+                        const anyKyberChecked = Array.from(cell.querySelectorAll('.finish-checkbox')).some(k => k.checked);
+                        cell.classList.toggle('checked-cell', anyKyberChecked);
+                    } else if (cb.dataset.finish === 'scourge') {
+                        cell.classList.toggle('checked-cell', cb.checked);
+                    } else {
+                        cell.classList.toggle('checked-cell', cb.checked);
+                    }
+                }
+            });
+
+            document.querySelectorAll('tr.main-droid-row').forEach(row => {
+                updateRowStatus(row);
+            });
+            updateStats();
+            applyFilter();
+        }
+
+        function toggleSparkle(icon) {
+            icon.classList.toggle('active');
+            const row = icon.closest('tr');
+            const nameCell = row.querySelector('.droid-name-cell');
+            if (nameCell.classList.contains('row-complete') && icon.classList.contains('active')) {
+                row.classList.add('row-flawless');
+            } else {
+                row.classList.remove('row-flawless');
+            }
+            updateStats();
+            persistProgress();
+        }
+
+        function toggleSort() {
+            currentSort = currentSort === 'default' ? 'alpha' : 'default';
+            applySort();
+            persistProgress();
+        }
+
+        function applySort() {
+            const btn = document.getElementById('sort-toggle-btn');
+            if (currentSort === 'alpha') {
+                btn.textContent = "📋 Sort: Default Order";
+                btn.classList.add('sort-active');
+            } else {
+                btn.textContent = "🔤 Sort: Alphabetical";
+                btn.classList.remove('sort-active');
+            }
+
+            [tableBody, completedBody].forEach(tbody => {
+                const mainRows = Array.from(tbody.querySelectorAll('tr.main-droid-row'));
+                mainRows.sort((a, b) => {
+                    if (currentSort === 'alpha') {
+                        return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
+                    } else {
+                        return parseInt(a.getAttribute('data-index')) - parseInt(b.getAttribute('data-index'));
+                    }
+                });
+                mainRows.forEach(row => {
+                    const nextEl = row.nextElementSibling;
+                    let fusionRow = null;
+                    let spacerRow = null;
+
+                    if (nextEl && nextEl.classList.contains('fusion-row')) {
+                        fusionRow = nextEl;
+                        if (fusionRow.nextElementSibling && fusionRow.nextElementSibling.classList.contains('card-spacer')) {
+                            spacerRow = fusionRow.nextElementSibling;
+                        }
+                    } else if (nextEl && nextEl.classList.contains('card-spacer')) {
+                        spacerRow = nextEl;
+                    }
+
+                    tbody.appendChild(row);
+                    if (fusionRow) tbody.appendChild(fusionRow);
+                    if (spacerRow) tbody.appendChild(spacerRow);
+                });
+            });
+        }
+
+        function toggleFilter(finish) {
+            const headers = document.querySelectorAll('.filter-header');
+            if (activeFilterColumn === finish) {
+                activeFilterColumn = null;
+                headers.forEach(h => h.classList.remove('filter-active'));
+            } else {
+                activeFilterColumn = finish;
+                headers.forEach(h => h.classList.remove('filter-active'));
+                document.querySelector(`.th-${finish}`).classList.add('filter-active');
             }
             applyFilter();
         }
 
         function applyFilter() {
-            const allRows = document.querySelectorAll('#checklist-table-body tr.main-droid-row, #completed-table-body tr.main-droid-row');
-            allRows.forEach(row => {
-                let shouldHide = false;
-                const index = parseInt(row.getAttribute('data-index'));
-                const droid = droids[index];
+            document.querySelectorAll('tr.main-droid-row').forEach(row => {
+                let showRow = true;
 
                 if (activeFilterColumn) {
-                    const cell = row.querySelector('.col-' + activeFilterColumn);
-                    if (cell) {
-                        const checkboxes = cell.querySelectorAll('input[type="checkbox"]');
-                        if (checkboxes.length > 0) {
-                            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-                            if (allChecked) {
-                                shouldHide = true;
-                            }
-                        }
+                    if (activeFilterColumn === 'kyber') {
+                        const mainCb = row.querySelector('input[data-finish="kyber"]');
+                        const subCbs = row.querySelectorAll('.kyber-sub-checkbox');
+                        const anyChecked = (mainCb && mainCb.checked) || Array.from(subCbs).some(cb => cb.checked);
+                        if (!mainCb || anyChecked) showRow = false;
+                    } else {
+                        const cb = row.querySelector(`.main-finish-checkbox[data-finish="${activeFilterColumn}"]`);
+                        if (!cb || cb.checked) showRow = false;
                     }
                 }
 
-                if (!shouldHide && selectedIngredients.size > 0) {
-                    if (!droid.recipe || droid.recipe === "??") {
-                        shouldHide = true;
+                if (showRow && selectedIngredients.size > 0) {
+                    const rowIndex = parseInt(row.getAttribute('data-index'));
+                    const droid = droids[rowIndex];
+                    if (!droid || !droid.recipe || droid.recipe === "??") {
+                        showRow = false;
                     } else {
                         const recipeParts = droid.recipe.split('+').map(p => p.trim().toLowerCase());
-                        const matchesIngredient = recipeParts.some(part => selectedIngredients.has(part));
-                        if (!matchesIngredient) {
-                            shouldHide = true;
-                        }
+                        const hasAllSelected = Array.from(selectedIngredients).every(sel => recipeParts.includes(sel));
+                        if (!hasAllSelected) showRow = false;
                     }
                 }
 
-                row.style.display = shouldHide ? 'none' : '';
+                row.style.display = showRow ? '' : 'none';
 
-                const fusionRow = document.getElementById('fusion-row-' + index);
-                if (fusionRow) {
-                    fusionRow.style.display = shouldHide ? 'none' : 'table-row';
+                let nextEl = row.nextElementSibling;
+                if (nextEl && nextEl.classList.contains('fusion-row')) {
+                    nextEl.style.display = showRow ? '' : 'none';
+                    nextEl = nextEl.nextElementSibling;
                 }
-
-                const spacerRow = document.getElementById('spacer-row-' + index);
-                if (spacerRow) {
-                    spacerRow.style.display = shouldHide ? 'none' : 'table-row';
-                }
-            });
-            toggleHeaders(); 
-        }
-
-        function updateSortBtnUI() {
-            const btn = document.getElementById('sort-toggle-btn');
-            if (currentSort === 'alphabetical') {
-                btn.innerHTML = '🔢 Sort: Default Order';
-                btn.classList.add('sort-active');
-            } else {
-                btn.innerHTML = '🔤 Sort: Alphabetical';
-                btn.classList.remove('sort-active');
-            }
-        }
-
-        function toggleSort() {
-            currentSort = currentSort === 'default' ? 'alphabetical' : 'default';
-            localStorage.setItem('droidSortPreference', currentSort);
-            updateSortBtnUI();
-            sortSection(tableBody);
-            sortSection(completedBody);
-        }
-
-        function toggleSparkle(element) {
-            element.classList.toggle('active');
-            const droidId = element.getAttribute('data-droid');
-            localStorage.setItem(`sparkle-${droidId}`, element.classList.contains('active'));
-            const row = element.closest('tr');
-            placeRow(row);
-            updateStats();
-        }
-
-        function saveProgress(checkbox) {
-            localStorage.setItem(checkbox.id, checkbox.checked);
-            updateCellHighlight(checkbox);
-            const row = checkbox.closest('tr');
-            checkRowCompletionStyle(row);
-            placeRow(row);
-            updateStats();
-        }
-
-        function updateCellHighlight(checkbox) {
-            const cell = checkbox.closest('.checkbox-cell');
-            const checkboxes = cell.querySelectorAll('input[type="checkbox"]');
-
-            if (cell.classList.contains('col-scourge')) {
-                const mainCb = cell.querySelector('input[id$="-Scourge"]');
-                if (mainCb && mainCb.checked) {
-                    cell.classList.add('checked-cell');
-                } else {
-                    cell.classList.remove('checked-cell');
-                }
-            } else {
-                const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-                if (allChecked && checkboxes.length > 0) {
-                    cell.classList.add('checked-cell');
-                } else {
-                    cell.classList.remove('checked-cell');
-                }
-            }
-        }
-
-        function checkRowCompletionStyle(row) {
-            const nameCell = row.querySelector('.droid-name-cell');
-            const checkboxes = row.querySelectorAll('input[type="checkbox"]');
-            const allChecked = checkboxes.length > 0 && Array.from(checkboxes).every(cb => cb.checked);
-
-            if (allChecked) {
-                nameCell.classList.add('row-complete');
-            } else {
-                nameCell.classList.remove('row-complete');
-            }
-        }
-
-        function placeRow(row) {
-            const sparkleIcon = row.querySelector('.sparkle-icon');
-            const isFlawless = sparkleIcon ? sparkleIcon.classList.contains('active') : false;
-            const checkboxes = row.querySelectorAll('input[type="checkbox"]');
-            const allChecked = checkboxes.length > 0 && Array.from(checkboxes).every(cb => cb.checked);
-
-            if (isFlawless) {
-                row.classList.add('row-flawless');
-            } else {
-                row.classList.remove('row-flawless');
-            }
-
-            let targetBody = allChecked ? completedBody : tableBody;
-            const index = row.getAttribute('data-index');
-            const fusionRow = document.getElementById('fusion-row-' + index);
-            const spacerRow = document.getElementById('spacer-row-' + index);
-
-            if (row.parentElement !== targetBody) {
-                targetBody.appendChild(row);
-                if (fusionRow) targetBody.appendChild(fusionRow);
-                if (spacerRow) targetBody.appendChild(spacerRow);
-            }
-
-            if (fusionRow) {
-                fusionRow.style.display = 'table-row';
-            }
-
-            sortSection(targetBody);
-            applyFilter(); 
-        }
-
-        function sortSection(tbody) {
-            const rows = Array.from(tbody.querySelectorAll('tr.main-droid-row'));
-            rows.sort((a, b) => {
-                if (currentSort === 'alphabetical') {
-                    return a.getAttribute('data-name').localeCompare(b.getAttribute('data-name'));
-                } else {
-                    return parseInt(a.getAttribute('data-index')) - parseInt(b.getAttribute('data-index'));
+                if (nextEl && nextEl.classList.contains('card-spacer')) {
+                    nextEl.style.display = showRow ? '' : 'none';
                 }
             });
-            rows.forEach(row => {
-                tbody.appendChild(row);
-                const index = row.getAttribute('data-index');
-
-                const fusionRow = document.getElementById('fusion-row-' + index);
-                if (fusionRow) tbody.appendChild(fusionRow);
-
-                const spacerRow = document.getElementById('spacer-row-' + index);
-                if (spacerRow) tbody.appendChild(spacerRow);
-            });
+            updateCompletedHeader();
         }
 
-        function toggleHeaders() {
-            const completedHeader = document.getElementById('completed-header');
-            const visibleCompletedRows = Array.from(completedBody.querySelectorAll('tr.main-droid-row')).some(row => row.style.display !== 'none');
-            completedHeader.style.display = visibleCompletedRows ? '' : 'none';
+        function openModal(imgSrc) {
+            const modal = document.getElementById('imageModal');
+            document.getElementById('modalImage').src = imgSrc;
+            modal.style.display = 'flex';
         }
 
-        function loadProgress() {
-            buildIngredientFilterBar();
-            updateSortBtnUI();
-
-            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-            checkboxes.forEach((checkbox) => {
-                const savedState = localStorage.getItem(checkbox.id);
-                if (savedState === 'true') {
-                    checkbox.checked = true;
-                }
-                updateCellHighlight(checkbox);
-            });
-
-            const sparkles = document.querySelectorAll('.sparkle-icon');
-            sparkles.forEach((icon) => {
-                const droidId = icon.getAttribute('data-droid');
-                if (localStorage.getItem(`sparkle-${droidId}`) === 'true') {
-                    icon.classList.add('active');
-                }
-            });
-
-            const droidRows = document.querySelectorAll('tr.main-droid-row');
-            droidRows.forEach(row => {
-                checkRowCompletionStyle(row);
-                placeRow(row);
-            });
-
-            sortSection(tableBody);
-            sortSection(completedBody);
-            applyFilter(); 
-            updateStats();
-        }
-
-        function openResetModal() {
-            document.getElementById('confirmModal').style.display = 'flex';
-        }
-
-        function closeResetModal() {
-            document.getElementById('confirmModal').style.display = 'none';
-        }
+        function closeModal() { document.getElementById('imageModal').style.display = 'none'; }
+        function openResetModal() { document.getElementById('confirmModal').style.display = 'flex'; }
+        function closeResetModal() { document.getElementById('confirmModal').style.display = 'none'; }
 
         function confirmClearProgress() {
-            const savedSort = localStorage.getItem('droidSortPreference');
-
-            localStorage.clear();
-            if (savedSort) localStorage.setItem('droidSortPreference', savedSort);
-
-            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
             checkboxes.forEach(cb => {
                 cb.checked = false;
-                updateCellHighlight(cb);
+                const cell = cb.closest('.checkbox-cell');
+                if (cell) cell.classList.remove('checked-cell');
+            });
+            scourgedexCheckboxes.forEach(cb => {
+                cb.checked = false;
+            });
+            sparkles.forEach(sp => {
+                sp.classList.remove('active');
             });
 
-            const sparkles = document.querySelectorAll('.sparkle-icon');
-            sparkles.forEach(icon => {
-                icon.classList.remove('active');
-            });
-
-            clearIngredientFilters();
-
-            const droidRows = document.querySelectorAll('tr.main-droid-row');
-            droidRows.forEach(row => {
-                checkRowCompletionStyle(row);
-                placeRow(row);
-            });
-
-            applyFilter();
+            document.querySelectorAll('tr.main-droid-row').forEach(row => updateRowStatus(row));
             updateStats();
+            applyFilter();
+            applySort();
+            persistProgress();
             closeResetModal();
         }
 
-        window.onload = loadProgress;
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', (e) => {
+                const cell = e.target.closest('.checkbox-cell');
+                if (e.target.dataset.finish && e.target.dataset.finish.startsWith('kyber')) {
+                    const anyKyberChecked = Array.from(cell.querySelectorAll('.finish-checkbox')).some(k => k.checked);
+                    cell.classList.toggle('checked-cell', anyKyberChecked);
+                } else {
+                    cell.classList.toggle('checked-cell', e.target.checked);
+                }
+
+                updateRowStatus(e.target.closest('tr'));
+                updateStats();
+                applyFilter();
+                applySort();
+                persistProgress();
+            });
+        });
+
+        scourgedexCheckboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                updateStats();
+                persistProgress();
+            });
+        });
+
+        // Expose functions to inline HTML handlers
+        window.toggleSort = toggleSort;
+        window.clearIngredientFilters = clearIngredientFilters;
+        window.toggleFilter = toggleFilter;
+        window.toggleSparkle = toggleSparkle;
+        window.openModal = openModal;
+        window.closeModal = closeModal;
+        window.openResetModal = openResetModal;
+        window.closeResetModal = closeResetModal;
+        window.confirmClearProgress = confirmClearProgress;
+        window.handleProfileSelectChange = handleProfileSelectChange;
+        window.submitProfileAction = submitProfileAction;
+        window.switchProfile = switchProfile;
+
+        // Initialize page
+        buildIngredientFilterBar();
+        loadLocalStateToUI();
+        loadProfileDropdown();
     </script>
 </body>
 </html>
