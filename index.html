@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Fortnite Droid Build Checklist</title>
     <style>
     @import url('https://fonts.cdnfonts.com/css/gemunu-libre');
 
         * {
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
 
         html {
@@ -22,7 +23,7 @@
             width: max-content;
             min-width: min-content;
             margin: 0 auto;
-            padding: 20px;
+            padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
             background: white;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
@@ -32,6 +33,7 @@
         .header-banner {
             display: block;
             width: 300px;
+            max-width: 85%;
             height: auto;
             margin: 0 auto 15px auto;
             border-radius: 6px;
@@ -61,6 +63,7 @@
             border-radius: 8px;
             padding: 14px 20px;
             margin: 0 auto 16px auto;
+            width: 100%;
             max-width: 680px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.15);
         }
@@ -78,7 +81,7 @@
             font-size: 0.95em;
         }
         .profile-select, .profile-input {
-            padding: 7px 11px;
+            padding: 8px 11px;
             border-radius: 4px;
             border: 1px solid #495057;
             background: #2b3038;
@@ -97,7 +100,7 @@
             background-color: #007bff;
             color: white;
             border: none;
-            padding: 7px 14px;
+            padding: 8px 14px;
             border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
@@ -137,7 +140,7 @@
             background-color: #6c757d;
             color: white;
             border: none;
-            padding: 8px 16px;
+            padding: 9px 16px;
             border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
@@ -170,11 +173,14 @@
             padding: 14px 18px;
             margin: 0 0 25px 0;
             box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            text-align: left;
         }
         .ingredient-filter-header {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             margin-bottom: 10px;
             color: #f8f9fa;
         }
@@ -192,7 +198,7 @@
             background-color: #343a40;
             color: #ced4da;
             border: 1px solid #495057;
-            padding: 4px 10px;
+            padding: 6px 12px;
             border-radius: 4px;
             cursor: pointer;
             letter-spacing: 0.5px;
@@ -218,7 +224,7 @@
             background: #2b3038;
             color: #e9ecef;
             border: 1px solid #495057;
-            padding: 4px 10px 4px 6px;
+            padding: 5px 10px 5px 6px;
             border-radius: 20px;
             cursor: pointer;
             letter-spacing: 1px;
@@ -456,7 +462,6 @@
         }
 
         .fusion-recipe-text {
-            display: inline-block;
             font-size: 1.1em;
             color: #111;
             display: flex; 
@@ -545,7 +550,7 @@
         }
         .droid-photo:hover { transform: scale(2.2); filter: drop-shadow(0 0 12px rgba(255, 255, 255, 1)); z-index: 1000; position: relative; }
 
-        /* --- Hover Popup Container Styles --- */
+        /* --- Hover Popup Container Styles (Desktop Hover) --- */
         .variant-hover-container { 
             position: absolute; 
             bottom: 110%; 
@@ -568,12 +573,18 @@
             border: 20px solid #666; 
             box-shadow: 0 12px 28px rgba(0,0,0,0.85); 
         }
-        .checkbox-container:hover .variant-hover-container,
-        .kyber-sub-item:hover .variant-hover-container,
-        .scourge-sub-item:hover .variant-hover-container { 
-            opacity: 1; 
-            visibility: visible; 
-            transform: translateX(-50%) translateY(0); 
+        @media (hover: hover) {
+            .checkbox-container:hover .variant-hover-container,
+            .kyber-sub-item:hover .variant-hover-container,
+            .scourge-sub-item:hover .variant-hover-container { 
+                opacity: 1; 
+                visibility: visible; 
+                transform: translateX(-50%) translateY(0); 
+            }
+            .col-kyber .kyber-sub-item:hover .variant-hover-container,
+            .col-scourge .scourge-sub-item:hover .variant-hover-container {
+                transform: translateY(0);
+            }
         }
 
         /* Keep rightmost column popups inside the screen */
@@ -584,23 +595,19 @@
             transform: translateY(10px);
         }
 
-        .col-kyber .kyber-sub-item:hover .variant-hover-container,
-        .col-scourge .scourge-sub-item:hover .variant-hover-container {
-            transform: translateY(0);
-        }
-
-        .variant-hover-container.col-default { background: linear-gradient(135deg, #5c6670 0%, #838e96 40%, #464f57 100%); }
-        .variant-hover-container.col-gold { background: linear-gradient(135deg, #7a3a00 0%, #b86e00 20%, #ffc800 45%, #ffea80 50%, #ffb800 65%, #995c00 85%, #522800 100%); }
-        .variant-hover-container.col-diamond { 
+        /* --- Shared Finish Backgrounds (Hover Cards & Touch Modal Card) --- */
+        .variant-hover-container.col-default, .preview-card-bg.col-default { background: linear-gradient(135deg, #5c6670 0%, #838e96 40%, #464f57 100%); }
+        .variant-hover-container.col-gold, .preview-card-bg.col-gold { background: linear-gradient(135deg, #7a3a00 0%, #b86e00 20%, #ffc800 45%, #ffea80 50%, #ffb800 65%, #995c00 85%, #522800 100%); }
+        .variant-hover-container.col-diamond, .preview-card-bg.col-diamond { 
             background: 
                 linear-gradient(135deg, transparent 25%, rgba(176, 242, 255, 0.08) 25%, rgba(176, 242, 255, 0.08) 50%, transparent 50%),
                 linear-gradient(45deg, transparent 25%, rgba(176, 242, 255, 0.08) 25%, rgba(176, 242, 255, 0.08) 50%, transparent 50%),
                 linear-gradient(135deg, #b0f2ff 0%, #29c9f5 35%, #076dec 75%, #03216b 100%);
             background-size: 20px 20px, 20px 20px, auto;
         }
-        .variant-hover-container.col-rainbow { background: linear-gradient(135deg, #ff4e50, #f9d423, #a8ff78, #1fd1f9, #b388eb, #ff4e50); }
-        .variant-hover-container.col-beskar { background: linear-gradient(135deg, #383838 0%, #a3a3a3 20%, #424242 40%, #b5b5b5 60%, #2b2b2b 80%, #858585 100%); }
-        .variant-hover-container.col-galactic { 
+        .variant-hover-container.col-rainbow, .preview-card-bg.col-rainbow { background: linear-gradient(135deg, #ff4e50, #f9d423, #a8ff78, #1fd1f9, #b388eb, #ff4e50); }
+        .variant-hover-container.col-beskar, .preview-card-bg.col-beskar { background: linear-gradient(135deg, #383838 0%, #a3a3a3 20%, #424242 40%, #b5b5b5 60%, #2b2b2b 80%, #858585 100%); }
+        .variant-hover-container.col-galactic, .preview-card-bg.col-galactic { 
             background: 
                 radial-gradient(2px 2px at 15% 25%, #ffffff 100%, transparent),
                 radial-gradient(2px 2px at 75% 65%, #ffffff 100%, transparent),
@@ -608,7 +615,7 @@
                 linear-gradient(135deg, #0b051a 0%, #2d1657 40%, #150936 70%, #421045 100%);
             background-size: 70px 70px, 90px 90px, 80px 80px, 100% 100%;
         }
-        .variant-hover-container.col-stellar {
+        .variant-hover-container.col-stellar, .preview-card-bg.col-stellar {
             background: 
                 radial-gradient(3px 3px at 45% 25%, #ffffff 100%, transparent),
                 radial-gradient(2px 2px at 50% 55%, #fffdf0 100%, transparent),
@@ -624,7 +631,7 @@
                 #0d0805;
             background-size: 90px 90px, 110px 110px, 80px 80px, 120px 120px, 40px 40px, 60px 60px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
         }
-        .variant-hover-container.col-kyber {
+        .variant-hover-container.col-kyber, .preview-card-bg.col-kyber {
             background: 
                 radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.85) 0%, transparent 45%),
                 radial-gradient(circle at 85% 25%, rgba(0, 255, 102, 0.8) 0%, transparent 45%),
@@ -634,7 +641,7 @@
                 linear-gradient(135deg, #03001e 0%, #12002b 35%, #240038 70%, #001222 100%);
             box-shadow: inset 0 0 16px rgba(0, 240, 255, 0.5), 0 12px 28px rgba(0,0,0,0.85);
         }
-        .variant-hover-container.col-scourge {
+        .variant-hover-container.col-scourge, .preview-card-bg.col-scourge {
             background: 
                 radial-gradient(ellipse at 50% 50%, transparent 20%, rgba(20, 5, 35, 0.85) 100%),
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23000000' stroke-opacity='0.75' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 10 Q 40 90 80 50 T 150 150' /%3E%3Cpath d='M150 10 Q 70 50 110 120 T 10 140' /%3E%3Cpath d='M40 150 Q 90 30 10 70' /%3E%3Cpath d='M120 10 Q 30 110 140 90' /%3E%3C/g%3E%3Cg fill='none' stroke='%23000000' stroke-opacity='0.9' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M0 80 Q 50 15 100 80 T 160 80' /%3E%3Cpath d='M80 0 Q 140 50 80 100 T 80 160' /%3E%3C/g%3E%3C/svg%3E"),
@@ -651,6 +658,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            flex-wrap: wrap;
             gap: 8px;
             margin-top: 10px;
             width: 100%;
@@ -677,8 +685,78 @@
             text-shadow: 0 0 8px rgba(255,255,255,1), 0 0 4px rgba(255,255,255,0.8);
         }
 
-        .image-modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); justify-content: center; align-items: center; }
-        .image-modal img { max-width: 90%; max-height: 90%; border-radius: 8px; box-shadow: 0 5px 25px rgba(0,0,0,0.9); background: black; padding: 10px; }
+        /* --- Touch Preview Button (Shown on Touchscreens / Mobile) --- */
+        .touch-preview-btn {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 4px;
+            padding: 2px 5px;
+            margin-left: 5px;
+            font-size: 0.78em;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .touch-preview-btn:active {
+            background: rgba(0, 210, 255, 0.75);
+            transform: scale(0.95);
+        }
+
+        /* --- Variant & Image Preview Modal --- */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            padding: 16px;
+            background-color: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+        }
+        .preview-modal-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: min(380px, 92vw);
+            max-height: 88vh;
+            border-radius: 14px;
+            padding: 16px;
+            border: 14px solid #666;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.95);
+            background-color: #111;
+            position: relative;
+        }
+        .preview-modal-title {
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.15em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+            background: rgba(0, 0, 0, 0.55);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        .preview-modal-card img.modal-main-photo {
+            width: 100%;
+            max-height: 52vh;
+            object-fit: contain;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 1));
+        }
+        .preview-modal-close-hint {
+            margin-top: 10px;
+            font-size: 0.82em;
+            color: rgba(255, 255, 255, 0.85);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
 
         .sparkle-icon { cursor: pointer; filter: grayscale(100%); opacity: 0.4; margin-right: 8px; transition: all 0.2s ease; user-select: none; display: inline-block; }
         .sparkle-icon.active { filter: brightness(0) invert(1) drop-shadow(0 0 4px white); opacity: 1; }
@@ -777,12 +855,72 @@
         .reset-btn { display: block; margin: 20px auto 0 auto; background-color: #dc3545; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .reset-btn:hover { background-color: #bd2130; }
 
-        .confirm-modal { display: none; position: fixed; z-index: 1100; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); justify-content: center; align-items: center; }
-        .confirm-box { background: white; padding: 24px; border-radius: 8px; max-width: 400px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        .confirm-modal { display: none; position: fixed; z-index: 1100; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); justify-content: center; align-items: center; padding: 16px; }
+        .confirm-box { background: white; padding: 24px; border-radius: 8px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
         .confirm-actions { margin-top: 20px; display: flex; justify-content: center; gap: 12px; }
-        .confirm-btn { padding: 8px 16px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; }
+        .confirm-btn { padding: 10px 18px; border-radius: 4px; border: none; cursor: pointer; font-weight: bold; }
         .confirm-yes { background-color: #dc3545; color: white; }
         .confirm-no { background-color: #6c757d; color: white; }
+
+        /* --- Mobile & Tablet Responsive Overrides --- */
+        @media (max-width: 1180px) {
+            html {
+                overflow-x: hidden;
+            }
+            body {
+                width: 100%;
+                max-width: 100vw;
+                min-width: 0;
+                margin: 0;
+                border-radius: 0;
+                padding: calc(14px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+                overflow-x: hidden;
+            }
+            h1 {
+                font-size: 1.5em;
+            }
+            .subtitle {
+                font-size: 0.9em;
+            }
+            .profile-panel {
+                padding: 12px;
+            }
+            .table-responsive {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                padding-bottom: 8px;
+            }
+            .ingredient-filter-panel {
+                width: 100%;
+                padding: 12px;
+                margin-bottom: 18px;
+            }
+            .droid-photo:hover {
+                transform: none;
+            }
+        }
+
+        /* Show tap-to-preview button and enlarge tap targets on touchscreens */
+        @media (hover: none), (pointer: coarse) {
+            .touch-preview-btn {
+                display: inline-flex;
+            }
+            input[type="checkbox"] {
+                width: 18px;
+                height: 18px;
+                margin-right: 6px;
+            }
+            .kyber-group-container, .scourge-group-container {
+                gap: 5px;
+            }
+            .sparkle-icon {
+                font-size: 1.2em;
+                padding: 2px 4px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -819,7 +957,7 @@
     </div>
 
     <div class="table-responsive">
-        <!-- Recipe Ingredient Filter Section (Constrained strictly to main table width) -->
+        <!-- Recipe Ingredient Filter Section (Wraps cleanly to table width on PC and screen width on mobile) -->
         <div class="ingredient-filter-panel">
             <div class="ingredient-filter-header">
                 <span class="ingredient-filter-title">🛠️ Filter by Recipe Ingredient:</span>
@@ -883,8 +1021,14 @@
 
     <button class="reset-btn" onclick="openResetModal()">Clear All Progress</button>
 
+    <!-- Variant & Recipe Preview Modal (Supports both Mobile Tap & Droid Photo Tap) -->
     <div id="imageModal" class="image-modal" onclick="closeModal()">
-        <img id="modalImage" src="" alt="Enlarged Droid Photo">
+        <div id="previewModalCard" class="preview-modal-card preview-card-bg col-default" onclick="event.stopPropagation()">
+            <div id="modalTitle" class="preview-modal-title"></div>
+            <img id="modalImage" class="modal-main-photo" src="" alt="Enlarged Droid Photo" onclick="closeModal()">
+            <div id="modalRecipeContainer"></div>
+            <div class="preview-modal-close-hint" onclick="closeModal()">Tap outside or image to close</div>
+        </div>
     </div>
 
     <div id="confirmModal" class="confirm-modal">
@@ -900,7 +1044,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        import { getDatabase, ref, get, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyAnZB7LHjqS8L2TZgl-Q4MGHTucMXydUR8",
@@ -917,6 +1061,8 @@
 
         let activeProfileKey = null;
         let activeProfileDisplayName = null;
+        let progressUnsubscribe = null;
+        let isApplyingRemoteUpdate = false;
         let knownProfiles = {}; // { normalizedKey: displayName }
         let droids = [];
 
@@ -1074,7 +1220,7 @@
                                 <span class="rarity-badge rarity-${droid.rarity}">${droid.rarity}</span>
                             </div>
                         </div>
-                        <img class="droid-photo" src="${primaryImage}" alt="${droid.name} Photo" onclick="openModal('${primaryImage}')" onerror="this.src='https://static.wikia.nocookie.net/starwars/images/8/8c/JawaCharacters-DroidTycoon.png'">
+                        <img class="droid-photo" src="${primaryImage}" alt="${droid.name} Photo" onclick="openVariantPreview(${index}, 'default', 'Default', '${primaryImage}')" onerror="this.src='https://static.wikia.nocookie.net/starwars/images/8/8c/JawaCharacters-DroidTycoon.png'">
                         ${sparkleHTML}
                         <span class="droid-name-text">${droid.name}</span>
                     </div>
@@ -1108,6 +1254,7 @@
                                 <div class="kyber-sub-item kyber-sub">
                                     <input type="checkbox" id="${uniqueId}" class="finish-checkbox main-finish-checkbox kyber-sub-checkbox" data-droid="${safeDroidId}" data-finish="${kVar.key}">
                                     <label for="${uniqueId}">${kVar.label}</label>
+                                    <button type="button" class="touch-preview-btn" aria-label="Preview ${kVar.label}" onclick="openVariantPreview(${index}, 'kyber', '${kVar.label}', '${kVar.img}')">👁️</button>
                                     <div class="variant-hover-container col-kyber">
                                         <img class="variant-hover-photo" src="${kVar.img}" alt="${droid.name} - ${kVar.label}">
                                         ${hoverRecipeHTML}
@@ -1121,6 +1268,7 @@
                                 <div class="kyber-sub-item kyber-main">
                                     <input type="checkbox" id="${mainId}" class="finish-checkbox main-finish-checkbox" data-droid="${safeDroidId}" data-finish="kyber">
                                     <label for="${mainId}">Kyber</label>
+                                    <button type="button" class="touch-preview-btn" aria-label="Preview Kyber" onclick="openVariantPreview(${index}, 'kyber', 'Kyber', '${defaultKyberImg}')">👁️</button>
                                     <div class="variant-hover-container col-kyber">
                                         <img class="variant-hover-photo" src="${defaultKyberImg}" alt="${droid.name} - Kyber">
                                         ${hoverRecipeHTML}
@@ -1142,6 +1290,7 @@
                                 <div class="scourge-sub-item scourge-main">
                                     <input type="checkbox" id="${uniqueId}" class="finish-checkbox main-finish-checkbox" data-droid="${safeDroidId}" data-finish="scourge">
                                     <label for="${uniqueId}">Scourge</label>
+                                    <button type="button" class="touch-preview-btn" aria-label="Preview Scourge" onclick="openVariantPreview(${index}, 'scourge', 'Scourge', '${variantImage}')">👁️</button>
                                     <div class="variant-hover-container col-scourge">
                                         <img class="variant-hover-photo" src="${variantImage}" alt="${droid.name} - Scourge">
                                         ${hoverRecipeHTML}
@@ -1163,6 +1312,7 @@
                             <div class="checkbox-container">
                                 <input type="checkbox" id="${uniqueId}" class="finish-checkbox main-finish-checkbox" data-droid="${safeDroidId}" data-finish="${finishClass}">
                                 <label for="${uniqueId}">${finish}</label>
+                                <button type="button" class="touch-preview-btn" aria-label="Preview ${finish}" onclick="openVariantPreview(${index}, '${finishClass}', '${finish}', '${variantImage}')">👁️</button>
                                 <div class="variant-hover-container col-${finishClass}">
                                     <img class="variant-hover-photo" src="${variantImage}" alt="${droid.name} - ${finish}">
                                     ${hoverRecipeHTML}
@@ -1222,14 +1372,18 @@
                     updateStats();
                     applyFilter();
                     applySort();
-                    persistProgress();
+                    if (!isApplyingRemoteUpdate) {
+                        persistProgress();
+                    }
                 });
             });
 
             scourgedexCheckboxes.forEach(cb => {
                 cb.addEventListener('change', () => {
                     updateStats();
-                    persistProgress();
+                    if (!isApplyingRemoteUpdate) {
+                        persistProgress();
+                    }
                 });
             });
         }
@@ -1278,28 +1432,33 @@
         }
 
         function applyStateToUI(state = {}) {
-            const cbMap = state.checkboxes || {};
-            const sdMap = state.scourgedex || {};
-            const spMap = state.sparkles || {};
+            isApplyingRemoteUpdate = true;
+            try {
+                const cbMap = state.checkboxes || {};
+                const sdMap = state.scourgedex || {};
+                const spMap = state.sparkles || {};
 
-            checkboxes.forEach(cb => {
-                cb.checked = Boolean(cbMap[cb.id]);
-            });
-            scourgedexCheckboxes.forEach(cb => {
-                cb.checked = Boolean(sdMap[cb.id]);
-            });
-            sparkles.forEach(sp => {
-                const droidKey = sp.getAttribute('data-droid');
-                if (spMap[droidKey]) {
-                    sp.classList.add('active');
-                } else {
-                    sp.classList.remove('active');
-                }
-            });
+                checkboxes.forEach(cb => {
+                    cb.checked = Boolean(cbMap[cb.id]);
+                });
+                scourgedexCheckboxes.forEach(cb => {
+                    cb.checked = Boolean(sdMap[cb.id]);
+                });
+                sparkles.forEach(sp => {
+                    const droidKey = sp.getAttribute('data-droid');
+                    if (spMap[droidKey]) {
+                        sp.classList.add('active');
+                    } else {
+                        sp.classList.remove('active');
+                    }
+                });
 
-            currentSort = state.sort || 'default';
-            updateAllRowsAndStats();
-            applySort();
+                currentSort = state.sort || 'default';
+                updateAllRowsAndStats();
+                applySort();
+            } finally {
+                isApplyingRemoteUpdate = false;
+            }
         }
 
         function loadLocalStateToUI() {
@@ -1360,6 +1519,50 @@
                 updateCacheNotice();
             }
         }
+
+        // --- Real-Time Multi-Device Sync ---
+        function stopRealtimeSync() {
+            if (typeof progressUnsubscribe === 'function') {
+                progressUnsubscribe();
+                progressUnsubscribe = null;
+            }
+        }
+
+        function startRealtimeSync(profileKey) {
+            stopRealtimeSync();
+            const progressRef = ref(db, `profiles/${profileKey}/progress`);
+            progressUnsubscribe = onValue(progressRef, (snapshot) => {
+                if (activeProfileKey !== profileKey) return;
+                const remoteProgress = snapshot.exists() ? snapshot.val() : {};
+                applyStateToUI(remoteProgress);
+            }, (err) => {
+                console.error("Real-time sync listener error:", err);
+            });
+        }
+
+        async function refreshActiveProfileFromCloud() {
+            if (!activeProfileKey) return;
+            try {
+                const snap = await get(ref(db, `profiles/${activeProfileKey}/progress`));
+                if (snap.exists()) {
+                    applyStateToUI(snap.val() || {});
+                }
+            } catch (err) {
+                console.error("Failed to refresh progress on resume:", err);
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && activeProfileKey) {
+                refreshActiveProfileFromCloud();
+            }
+        });
+
+        window.addEventListener('focus', () => {
+            if (activeProfileKey) {
+                refreshActiveProfileFromCloud();
+            }
+        });
 
         // --- Firebase Profile Management ---
         function normalizeProfileKey(name) {
@@ -1478,6 +1681,7 @@
 
                     await loadProfileDropdown();
                     enterActiveProfileUI();
+                    startRealtimeSync(normalizedKey);
                 } catch (err) {
                     console.error("Profile creation error:", err);
                     setProfileError("Failed to create profile. Please try again.");
@@ -1510,6 +1714,7 @@
 
                     applyStateToUI(profileData.progress || {});
                     enterActiveProfileUI();
+                    startRealtimeSync(selectedKey);
                 } catch (err) {
                     console.error("Profile load error:", err);
                     setProfileError("Failed to load profile. Please try again.");
@@ -1521,11 +1726,12 @@
             document.getElementById('profile-auth-row').style.display = 'none';
             document.getElementById('profile-active-row').style.display = 'flex';
             document.getElementById('active-profile-display').textContent = activeProfileDisplayName;
-            document.getElementById('sync-subtitle').textContent = `Cloud sync active for ${activeProfileDisplayName}`;
+            document.getElementById('sync-subtitle').textContent = `Live cloud sync active for ${activeProfileDisplayName}`;
             updateCacheNotice();
         }
 
         async function switchProfile() {
+            stopRealtimeSync();
             activeProfileKey = null;
             activeProfileDisplayName = null;
             setProfileError('');
@@ -1754,8 +1960,27 @@
             updateCompletedHeader();
         }
 
+        function openVariantPreview(droidIndex, finishClass, finishLabel, imgSrc) {
+            const droid = droids[droidIndex];
+            const modal = document.getElementById('imageModal');
+            const card = document.getElementById('previewModalCard');
+            const titleEl = document.getElementById('modalTitle');
+            const imgEl = document.getElementById('modalImage');
+            const recipeContainer = document.getElementById('modalRecipeContainer');
+
+            card.className = `preview-modal-card preview-card-bg col-${finishClass}`;
+            titleEl.textContent = droid ? `${droid.name} — ${finishLabel}` : finishLabel;
+            imgEl.src = imgSrc;
+            recipeContainer.innerHTML = droid ? getHoverRecipeHTML(droid, finishClass) : '';
+            modal.style.display = 'flex';
+        }
+
         function openModal(imgSrc) {
             const modal = document.getElementById('imageModal');
+            const card = document.getElementById('previewModalCard');
+            card.className = 'preview-modal-card preview-card-bg col-default';
+            document.getElementById('modalTitle').textContent = '';
+            document.getElementById('modalRecipeContainer').innerHTML = '';
             document.getElementById('modalImage').src = imgSrc;
             modal.style.display = 'flex';
         }
@@ -1790,6 +2015,7 @@
         window.clearIngredientFilters = clearIngredientFilters;
         window.toggleFilter = toggleFilter;
         window.toggleSparkle = toggleSparkle;
+        window.openVariantPreview = openVariantPreview;
         window.openModal = openModal;
         window.closeModal = closeModal;
         window.openResetModal = openResetModal;
